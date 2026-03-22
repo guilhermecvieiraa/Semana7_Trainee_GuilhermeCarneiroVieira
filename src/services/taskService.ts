@@ -1,20 +1,24 @@
 export interface task {
     id: number;
     title: string;
-    description: string;
+    description?: string;
     status: boolean;
 }
 
 let tasks: task[] = []
 
 export class taskService {
-    createTaskService(title: string, description: string): task {
+    createTaskService(title: string, description?: string): task {
         const newTask: task = {
             id: Math.floor(Math.random() * 90000),
             title: title,
-            description: description,
             status: false,
         }
+
+        if (description !== undefined) {
+            newTask.description = description;
+        }
+
         tasks.push(newTask);
         return newTask;
     }
