@@ -7,12 +7,12 @@ export interface task {
 
 let tasks: task[] = []
 
-class taskService {
-    createTaskService(title: string): task {
+export class taskService {
+    createTaskService(title: string, description: string): task {
         const newTask: task = {
             id: Math.floor(Math.random() * 90000),
             title: title,
-            description: "",
+            description: description,
             status: false,
         }
         tasks.push(newTask);
@@ -49,7 +49,6 @@ class taskService {
     }
 }
 
-export default new taskService();
 
 
 

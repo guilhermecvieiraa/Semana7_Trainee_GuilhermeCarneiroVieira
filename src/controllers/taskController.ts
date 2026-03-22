@@ -7,13 +7,13 @@ class TaskController {
   
   create(req: Request, res: Response) {
     try {
-      const { title} = req.body;
+      const {title, description} = req.body;
       
       if (!title) {
         return res.status(400).json({ error: "O campo título é obrigatório." });
       }
 
-      const newTask = service.createTaskService(title);
+      const newTask = service.createTaskService(title, description);
       
       return res.status(201).json(newTask);
       
@@ -102,4 +102,4 @@ class TaskController {
   }
 }
 
-export { TaskController };
+export default TaskController ;
