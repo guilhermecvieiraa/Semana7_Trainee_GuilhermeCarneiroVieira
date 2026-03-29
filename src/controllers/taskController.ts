@@ -5,7 +5,7 @@ const service = new taskService();
 
 class TaskController {
   
-  create(req: Request, res: Response) {
+    async create(req: Request, res: Response) {
     try {
       const {title, description} = req.body;
       
@@ -13,7 +13,7 @@ class TaskController {
         return res.status(400).json({ error: "O campo título é obrigatório." });
       }
 
-      const newTask = service.createTaskService(title, description);
+      const newTask = await service.createTaskService(title, description);
       
       return res.status(201).json(newTask);
       
@@ -25,11 +25,12 @@ class TaskController {
     }
   }
 
-  getAll(req: Request, res: Response) {
+  async getAll(req: Request, res: Response) {
     try {
-      const statusFilter = req.query.status as string | undefined;
+      const completedFilter = req.query.completed as string | undefined;
       
-      const tasks = service.getAllTasks(statusFilter);
+      const tasks = await service.getAllTasks(completedFilter);
+
       return res.status(200).json(tasks);
       
     } catch (error) {
@@ -40,11 +41,11 @@ class TaskController {
     }
   }
 
-  getById(req: Request, res: Response) {
+  async getById(req: Request, res: Response) {
     try {
       const id = Number(req.params.id);
       
-      const task = service.getTaskByID(id);
+      const task = await service.getTaskByID(id);
       
       if (!task) {
         return res.status(404).json({ error: "Tarefa não encontrada." });
@@ -60,12 +61,12 @@ class TaskController {
     }
   }
 
-  update(req: Request, res: Response) {
+  async update(req: Request, res: Response) {
     try {
       const id = Number(req.params.id);
-      const { title, description, status } = req.body;
+      const { title, description, completed } = req.body;
 
-      const updatedTask = service.updateTask(id, { title, description, status });
+      const updatedTask = await service.updateTask(id, { title, description, completed });
       
       if (!updatedTask) {
         return res.status(404).json({ error: "Tarefa não encontrada para atualização." });
@@ -81,11 +82,11 @@ class TaskController {
     }
   }
 
-  delete(req: Request, res: Response) {
+  async delete(req: Request, res: Response) {
     try {
       const id = Number(req.params.id);
       
-      const isDeleted = service.deleteTask(id);
+      const isDeleted = await service.deleteTask(id);
 
       if (!isDeleted) {
         return res.status(404).json({ error: "Tarefa não encontrada para exclusão." });
