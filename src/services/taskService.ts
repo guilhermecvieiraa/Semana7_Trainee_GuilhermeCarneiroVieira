@@ -1,56 +1,64 @@
-export interface task {
-    id: number;
-    title: string;
-    description?: string;
-    status: boolean;
-}
-
-let tasks: task[] = []
+import { prisma } from "../config/prismaClient";
+import { Prisma } from '@prisma/client';
 
 export class taskService {
-    createTaskService(title: string, description?: string): task {
-        const newTask: task = {
-            id: Math.floor(Math.random() * 90000),
-            title: title,
-            status: false,
+
+    async createTaskService(title: string, description?: string) {
+    return await prisma.task.create({
+      data: {
+        title: title,
+        description: description ?? null, 
+        completed: false
+      }
+    });
+  }
+
+    async getAllTasks(completedFilter?: string) {
+        if (completedFilter !== undefined) {
+            const isCompleted = completedFilter === 'true';
+            return await prisma.task.findMany({
+            where: { completed: isCompleted }
+        });
+    }
+    return await prisma.task.findMany();
+  }
+
+    async getTaskByID(id: number) {
+    return await prisma.task.findUnique({
+      where: { id: id }
+    });
+  }
+
+    async updateTask(id: number, updateData: { title?: string; description?: string; completed?: boolean }) {
+    try {
+      
+      return await prisma.task.update({
+        where: { id: id },
+        data: {
+          ...(updateData.title !== undefined && { title: updateData.title }),
+          ...(updateData.description !== undefined && { description: updateData.description }),
+          ...(updateData.completed !== undefined && { completed: updateData.completed })
         }
-
-        if (description !== undefined) {
-            newTask.description = description;
-        }
-
-        tasks.push(newTask);
-        return newTask;
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return null; 
+      }
+      throw error;
     }
+  }
 
-    getAllTasks(statusFilter?: string): task[] {
-        if(statusFilter !== undefined) {
-            const isCompleted = statusFilter === 'true';
-            return tasks.filter(task => task.status === isCompleted);
-        }
-        return tasks;
+    async deleteTask(id: number) {
+    try {
+      await prisma.task.delete({ where: { id: id } });
+      return true; 
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return false; 
+      }
+      throw error;
     }
-
-    getTaskByID(id: number): task | undefined {
-        return tasks.find(task => task.id === id);
-    }
-
-    updateTask(id: number, updateData: Partial<task>): task | null {
-        const taskIndex = tasks.findIndex(task => task.id === id);
-        if (taskIndex === -1){
-            return null;
-        }
-
-        tasks[taskIndex] = {...tasks[taskIndex], ...updateData} as task;
-        return tasks[taskIndex];
-
-    }
-
-    deleteTask(id: number): boolean {
-        const initialLength = tasks.length;
-        tasks = tasks.filter(task => task.id !== id);
-        return tasks.length !== initialLength;
-    }
+  }
 }
 
 
