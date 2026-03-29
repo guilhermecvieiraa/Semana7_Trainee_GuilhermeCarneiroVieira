@@ -3,6 +3,6 @@ import taskRoutes from '../routes/taskRoutes';
 
 const app = express();
 app.use(express.json());
-app.use('/tasks', taskRoutes);
+app.use(taskRoutes);
 
 export { app };
